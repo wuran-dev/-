@@ -1,0 +1,43 @@
+# Build outputs
+Debug.win32/
+Release.win32/
+*.suo
+*.user
+*.sdf
+*.opensdf
+*.ipch
+*.tlog
+*.lastbuildstate
+*.idb
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.aps
+*.ncb
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+
+# Visual Studio
+.vs/
+*.sln.docstates
+x64/
+Win32/
+.vscode/
+
+# Cocos2d-x generated
+proj.win32/build/
+proj.win32/.claude/
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,127 @@
+程序设计架构要求
+架构概述
+采用MVC架构，将视图、逻辑和数据分离，要求代码的可维护性和可扩展性。
+1. 目录结构
+Classes/
+├── configs/    # 所有静态配置相关类
+├── models/    # 运行时动态数据模型
+├── views/     # 视图层，包含所有的UI展示组件
+├── controllers/  # 控制器层，协调模型和视图
+├── managers/  # 管理器层，提供全局性的服务和功能（作为controllers的成员；可持有model数据，禁止单例）
+├── services/  # 服务层,提供无状态的服务，处理业务逻辑，不管理数据生命周期；（禁止持有model数据，可单例可静态方法）
+└── utils/  # 工具类，提供通用功能
+1. configs/ - 静态配置相关类
+职责和边界：
+所有静态配置相关类;
+举例：
+  - 关卡配置
+    -  configs/models/LevelConfig.h      关卡配置类
+    - configs/loaders/LevelConfigLoader.h    配置加载逻辑
+  - 卡牌ui资源配置
+    - configs/models/CardResConfig.h 
+2. models/ - 数据模型层，包含游戏的核心数据结构
+职责和边界：
+运行时动态数据模型层；存储游戏数据和状态
+举例：
+  - CardModel 卡牌
+  - GameModel 游戏
+  - UndoModel 回退数据
+3. views/ - 视图层，包含所有的UI展示组件
+职责和边界：
+视图层只负责显示和接收用户输入，不包含业务逻辑
+举例：
+  - CardView  卡牌
+  - GameView 游戏
+4. controllers/ - 控制器层，协调模型和视图
+- 职责和边界:
+  - 控制器层处理用户操作和业务逻辑，连接视图和模型
+- 举例
+  - GameController 管理整个游戏流程
+  - CardController 处理卡片相关的具体逻辑
+- Controllers 可能会依赖多个 Services 和Managers
+5. managers/ -管理器层
+- 职责和边界:
+  - 主要作为controller的成员变量
+  - 可持有model数据并对model数据进行加工
+  - 禁止实现为单例模式
+  - 禁止反向依赖controller(维护性差，也不便单元测试)
+  - 与其他模块的交互可以通过回调接口来实现
+  - 可以提供全局性的服务和功能
+- 举例:
+  - UndoManager - 处理撤销功能
+6. services/ -服务层
+- 职责和边界:
+  - 提供无状态的服务，处理业务逻辑，不管理数据生命周期【不持有数据】，而是通过参数操作数据或返回数据
+    - 可引用传参修改原始数据（Model）性能高
+    - 可返回值为数据（如Model）赋值给调用方 性能低
+  - 实现可复用的通用功能
+  - 处理跨多个控制器的共享功能
+- 举例:
+  - GameModelFromLevelGenerator 
+    - 将静态配置（LevelConfig）转换为动态运行时数据（GameModel），并处理卡牌随机生成策略等等
+- Services不依赖 Controllers，而是提供基础服务
+7. utils/ - 工具类，提供通用功能
+2. 组件间通信流程
+1. 用户UI交互流程
+1. 用户点击UI元素：
+  - 用户点击卡片等UI元素时，首先由View层（如CardView）捕获事件
+2. View到Controller的事件传递：
+  - 回调函数：Controller在初始化时向View注册回调函数，View触发回调通知Controller
+3. Controller处理业务逻辑：
+  - GameController或CardController接收到事件后，执行相应的业务逻辑
+  - 在处理前，Controller可能会更新UndoModel（通过UndoManger向UndoModel插入一条回滚记录数据）
+  - 处理逻辑结束后，Controller更新Model的状态
+4. Controller更新View：
+  - 逻辑处理完成后，Controller调用View对应的动画接口
+  - 例如，GameController调用GameView的playMatchAnimation匹配动画
+bool GameController::handleCardClick(int cardId){
+    if (!_gameModel) return false;
+    //一些逻辑规则判断
+    ...
+    if (_gameView) {
+        _gameView->playMatchAnimation(cardId);
+    }
+    ...
+    return true;
+}
+1.1 典型交互案例：点击卡片
+用户点击桌面上的卡片
+        ↓
+PlayFieldView的触摸事件监听器检测到点击
+        ↓
+PlayFieldView调用_onCardClickCallback(cardId)回调函数
+        ↓
+PlayFieldController::handleCardClick(cardId)处理点击事件:
+检查卡片是否满足移动条件
+        ↓
+如果满足条件
+        ↓
+PlayFieldController::replaceTrayWithPlayFieldCard执行:
+- 记录撤销操作
+- 更新model数据
+- 调用相应的vieww执行动画
+2. 游戏初始化加载
+用户选择关卡（提供关卡ID,捕获关卡选择事件）
+        ↓
+调用GameController::startGame(levelId)
+        ↓
+GameController调用LevelConfigLoader::loadLevelConfig(levelId)获取LevelConfig
+        ↓
+GameController使用GameModelFromLevelGenerator::generateGameModel生成GameModel
+        ↓
+GameController初始化各子控制器:
+PlayFieldController::init(...)
+StackController::init(...)
+UndoManager::init(...)
+        ↓
+创建GameView并添加到父节点:
+gameView = GameView::create(...)
+        ↓
+初始化各子控制器的视图:
+StackController::initView(...)
+PlayFieldController::initView(...)
+        ↓
+GameView初始化UI:
+设置初始布局
+        ↓
+播放入场动画:...

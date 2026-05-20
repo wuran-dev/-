@@ -1,0 +1,18 @@
+{
+    "Playfield": [
+        {"CardFace": 6, "CardSuit": 3, "Position": {"x": 250, "y": 1300}},
+        {"CardFace": 4, "CardSuit": 1, "Position": {"x": 250, "y": 1060}},
+        {"CardFace": 2, "CardSuit": 3, "Position": {"x": 250, "y": 820}},
+        {"CardFace": 5, "CardSuit": 2, "Position": {"x": 830, "y": 1300}},
+        {"CardFace": 3, "CardSuit": 0, "Position": {"x": 830, "y": 1060}},
+        {"CardFace": 1, "CardSuit": 1, "Position": {"x": 830, "y": 820}}
+    ],
+    "DrawPile": [
+        {"CardFace": 7, "CardSuit": 0},
+        {"CardFace": 8, "CardSuit": 2}
+    ],
+    "FaceUp": [
+        {"CardFace": 0, "CardSuit": 2}
+    ],
+    "MaxMoves": 20
+}

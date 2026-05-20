@@ -1,0 +1,105 @@
+二、任务实现需求
+实现一个简单普通点击匹配以及回退功能；
+1. 需求
+1. 需求1：手牌区翻牌替换
+- 点击手牌区?A，?A会平移（简单MoveTo）到手牌区的顶部牌（?4）并替换它作为新的顶部牌
+2. 需求2：桌面牌和手牌区顶部牌匹配
+- 点击桌面牌的??3，卡牌会和手牌区顶部的?4进行匹配【桌面牌区的牌只要和手牌区顶部牌点数差1就可以匹配，无花色要求】，点击的桌面牌（??3）会平移到手牌区的顶部牌（?4）并替换它作为新的手牌区的顶部牌
+3. 需求3：回退功能
+场景：点击??3 -> 点击?A -> 点击?2 后；连续多次点击 回退按钮 ，各卡牌需要反着平移（简单MoveTo）到原位置；直到无回退记录可回退；
+2. 开发环境及要求
+1. 开发环境：cocos2dx 3.17
+2. 要求：
+  - 代码结构请借鉴并尽可能遵循程 三、序设计架构要求；达到代码结构可维护性和可扩展性。
+  - 如有程序设计文档交付更好；在文档里能将清楚在你的代码结构下未来怎么新加一个卡牌和一个新类型的回退功能是加分项
+  - 代码结构和程序文档的更好的交付决定未来可以承接的需求量
+3. 细节说明以及资源文件
+1. 设计分辨率：1080*2080；窗口大小 1080*2080
+glview = GLViewImpl::createWithRect("Test", cocos2d::Rect(0, 0, 1080, 2080), 0.5);
+glview->setDesignResolutionSize(1080, 2080, ResolutionPolicy::FIXED_WIDTH);
+2. 主牌区和卡堆尺寸
+  - 主牌区尺寸：1080*1500
+  - 堆牌去尺寸: 1080*580
+3. 关卡配置文件
+{
+    "Playfield": [
+        {
+            "CardFace": 12,
+            "CardSuit": 0,
+            "Position": {"x": 250, "y": 1000}
+        },
+        {
+            "CardFace": 2,
+            "CardSuit": 0,
+            "Position": {"x": 300, "y": 800}
+        },
+        {
+            "CardFace": 2,
+            "CardSuit": 1,
+            "Position": {"x": 350, "y": 600
+            }
+        },
+        {
+            "CardFace": 2,
+            "CardSuit": 0,
+            "Position": {"x": 850, "y": 1000}
+        },
+        {
+            "CardFace": 2,
+            "CardSuit": 0,
+            "Position": {"x": 800, "y": 800}
+        },
+        {
+            "CardFace": 1,
+            "CardSuit": 3,
+            "Position": {"x": 750, "y": 600}
+        }
+    ],
+    "Stack": [
+        {
+            "CardFace": 2,
+            "CardSuit": 0,
+            "Position": {"x": 0, "y": 0}
+        },
+        {
+            "CardFace": 0,
+            "CardSuit": 2,
+            "Position": {"x": 0, "y": 0}
+        },
+        {
+            "CardFace": 3,
+            "CardSuit": 0,
+            "Position": {"x": 0, "y": 0}
+        }
+    ]
+}
+// 花色类型
+enum CardSuitType
+{
+    CST_NONE = -1,
+    CST_CLUBS,      // 梅花
+    CST_DIAMONDS,   // 方块
+    CST_HEARTS,     // 红桃
+    CST_SPADES,     // 黑桃
+    CST_NUM_CARD_SUIT_TYPES
+};
+
+// 正面类型
+enum CardFaceType
+{
+    CFT_NONE = -1,
+    CFT_ACE,
+    CFT_TWO,
+    CFT_THREE,
+    CFT_FOUR,
+    CFT_FIVE,
+    CFT_SIX,
+    CFT_SEVEN,
+    CFT_EIGHT,
+    CFT_NINE,
+    CFT_TEN,
+    CFT_JACK,
+    CFT_QUEEN,
+    CFT_KING,
+    CFT_NUM_CARD_FACE_TYPES
+};
